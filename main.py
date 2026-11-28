@@ -141,7 +141,14 @@ def build_dispatcher() -> Dispatcher:
     return dp
 
 
-bot = Bot(token=BOT_TOKEN)
+# TELEGRAM_API_BASE — свой адрес Telegram Bot API (прокси), если api.telegram.org недоступен с сервера
+TG_API_BASE = os.getenv("TELEGRAM_API_BASE", "").rstrip("/") or "https://api.telegram.org"
+if TG_API_BASE != "https://api.telegram.org":
+    from aiogram.client.session.aiohttp import AiohttpSession
+    from aiogram.client.telegram import TelegramAPIServer
+    bot = Bot(token=BOT_TOKEN, session=AiohttpSession(api=TelegramAPIServer.from_base(TG_API_BASE)))
+else:
+    bot = Bot(token=BOT_TOKEN)
 dp = build_dispatcher()
 
 # ── Lifespan ──────────────────────────────────────────────────────────
@@ -186,7 +193,11 @@ async def lifespan(app: FastAPI):
     os.environ.setdefault("YUKASSA_SHOP_ID", "")
     os.environ.setdefault("YUKASSA_SECRET_KEY", "")
     
-    setup_scheduler(bot)
+    # DISABLE_SCHEDULER=1 — на время теста второго сервера, чтобы не было двойных напоминаний
+    if os.getenv("DISABLE_SCHEDULER", "") != "1":
+        setup_scheduler(bot)
+    else:
+        print("[STARTUP] scheduler disabled (DISABLE_SCHEDULER=1)")
 
     # Сохраняем username бота для ссылок самозаписи
     try:
@@ -670,7 +681,7 @@ async def _send_tg(chat_id: int, text: str):
     async with httpx.AsyncClient(timeout=5) as c:
         try:
             await c.post(
-                f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+                f"{TG_API_BASE}/bot{BOT_TOKEN}/sendMessage",
                 json={"chat_id": chat_id, "text": text, "parse_mode": "Markdown"},
             )
         except Exception:
