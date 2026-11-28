@@ -2991,7 +2991,8 @@ async def payment_success():
 _RU_WD = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 _RU_MON_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня",
                "июля", "августа", "сентября", "октября", "ноября", "декабря"]
-_BOOK_URL = "https://beauty-bot-44ou.onrender.com/book/{slug}"
+# Адрес для ссылок записи: PUBLIC_BASE_URL (свой домен), по умолчанию старый Render
+_BOOK_URL = os.getenv("PUBLIC_BASE_URL", "https://beauty-bot-44ou.onrender.com").rstrip("/") + "/book/{slug}"
 
 
 async def _master_slug_tz(master_id: int):
