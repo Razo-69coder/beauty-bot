@@ -207,7 +207,7 @@ async def lifespan(app: FastAPI):
         config.BOT_USERNAME = ""
 
     if WEBHOOK_URL:
-        await bot.delete_webhook(drop_pending_updates=True)
+        await bot.delete_webhook(drop_pending_updates=False)
         await bot.set_webhook(
             url=f"{WEBHOOK_URL}/webhook",
             secret_token=WEBHOOK_SECRET,
