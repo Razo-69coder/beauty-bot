@@ -209,7 +209,8 @@ async def lifespan(app: FastAPI):
     if WEBHOOK_URL:
         await bot.delete_webhook(drop_pending_updates=False)
         await bot.set_webhook(
-            url=f"{WEBHOOK_URL}/webhook",
+            # Telegram не достучится до Reg.ru напрямую → можно отдать адрес прокси (Vercel)
+            url=f"{(os.getenv('TELEGRAM_WEBHOOK_BASE') or WEBHOOK_URL).rstrip('/')}/webhook",
             secret_token=WEBHOOK_SECRET,
         )
         print(f"✅ Beauty Book WebApp запущен")
